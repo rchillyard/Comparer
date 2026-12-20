@@ -31,6 +31,7 @@ Scala 3 compiled code works forwards: code built with 3.3 can be used from 3.3 t
 | sbt | **1.11.7** | Matches Gambit. Old launchers (e.g. 1.4.9) fail on JDK 21, and Central publishing needs 1.11 (`localStaging`). |
 | Publishing | Sonatype **Central Portal**: copy Gambit's `publish.sbt` (releases to `localStaging`, snapshots to `central-snapshots`, credentials from `~/.sbt/sonatype_credentials`). Keep each project's own licence and SCM URLs. | `oss.sonatype.org` no longer accepts releases. |
 | sbt-sonatype | 3.12.2 | Same as Gambit. |
+| Release tags | Annotated `VX.Y.Z`, message `Release X.Y.Z`: `git tag -a VX.Y.Z -m "Release X.Y.Z" COMMIT` | Common to all twelve from 2026-12-20. An annotated tag records who tagged and when, and is what `git describe` and `--follow-tags` act on. Existing tags stay as they are. See `publishingCommands.md`. |
 | `versionScheme` | `early-semver` | Same as Gambit. |
 | sbt-scoverage | **2.4.3** | 2.4.4 needs sbt 1.12. The resolver reports this as a misleading "not found". |
 | scalac flags | `-deprecation -feature -unchecked -Wunused:all` | Catches dead code and leftovers. |
