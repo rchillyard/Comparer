@@ -28,17 +28,18 @@ Scala 3 compiled code works forwards: code built with 3.3 can be used from 3.3 t
 
 | Item | Decision | Why |
 |---|---|---|
-| sbt | **1.11.7** | Matches Gambit. Old launchers (e.g. 1.4.9) fail on JDK 21, and Central publishing needs 1.11 (`localStaging`). |
+| sbt | **1.12.13** | Eleven of the twelve, Gambit included, as of 2026-12-20; Number has moved on to 1.12.15. Old launchers (e.g. 1.4.9) fail on JDK 21, and Central publishing needs at least 1.11 (`localStaging`). |
 | Publishing | Sonatype **Central Portal**: copy Gambit's `publish.sbt` (releases to `localStaging`, snapshots to `central-snapshots`, credentials from `~/.sbt/sonatype_credentials`). Keep each project's own licence and SCM URLs. | `oss.sonatype.org` no longer accepts releases. |
 | sbt-sonatype | 3.12.2 | Same as Gambit. |
 | Release tags | Annotated `VX.Y.Z`, message `Release X.Y.Z`: `git tag -a VX.Y.Z -m "Release X.Y.Z" COMMIT` | Common to all twelve from 2026-12-20. An annotated tag records who tagged and when, and is what `git describe` and `--follow-tags` act on. Existing tags stay as they are. See `publishingCommands.md`. |
-| `versionScheme` | `early-semver` | Same as Gambit. |
-| sbt-scoverage | **2.4.3** | 2.4.4 needs sbt 1.12. The resolver reports this as a misleading "not found". |
-| scalac flags | `-deprecation -feature -unchecked -Wunused:all` | Catches dead code and leftovers. |
+| `versionScheme` | **`pvp`** | The standard: the first two numbers together are the major version, so a minor release may break, deliberately and with a release note and MiMa filters, and a patch release must not. Rolled out with `-Werror` and MiMa (below) in whichever PR next touches a project; Gambit itself still says `early-semver` until then. |
+| sbt-scoverage | **2.4.4** | Eleven of the twelve; Number has 2.4.5. Needs sbt 1.12. On an older sbt the resolver reports it as a misleading "not found", which is why 2.4.3 was used until the move to 1.12. |
+| scalac flags | `-encoding UTF-8 -deprecation -feature -unchecked -Wunused:all -Wvalue-discard -Wnonunit-statement -Werror`; tests drop `-Wnonunit-statement` | The same in all twelve except where impossible. Catches dead code and leftovers, and `-Werror` keeps them out. No `-explain`, and no `-Wconf`, which Scaladoc ignores, so a broken doc link is fixed rather than silenced. `-Werror` is rolled out with `pvp`. |
+| MiMa | `sbt-mima-plugin` 1.2.1; `mimaPreviousArtifacts` from a `previousRelease` setting; CI runs `mimaReportBinaryIssues` | Checks every build against the last published release. A deliberate break is listed in `src/main/mima-filters/<previousRelease>.backwards.excludes`. Those filters **never retire by themselves**, since sbt-mima reads every such file, so deleting them is a required post-release step (Visitor #50, Gryphon #107). |
 | Lint noise | `Global / excludeLintKeys ++= Set(pomIncludeRepository, publishMavenStyle)` | False "unused key" warnings for `ThisBuild` publish settings. |
 
 **CircleCI** (`.circleci/config.yml`, version 2.1):
-- Image: `cimg/openjdk:17.0` (`circleci/openjdk:8-jdk` is retired).
+- Image: `cimg/openjdk:21.0` (`circleci/openjdk:8-jdk` is retired), with `javacOptions` targeting 21.
 - Cache key: `v2-dependencies-{{ checksum "build.sbt" }}-{{ checksum "project/build.properties" }}`, caching `~/.sbt`, `~/.ivy2/cache` and `~/.cache/coursier`. Make sure the save key and the restore key match exactly. Comparer's old config had a stray `--`, so the cache never restored.
 - Steps: `sbt Test/compile`, `sbt test`, then `sbt "++3.9.0!" test`.
 - For a cross-built 1.x release, use `sbt +Test/compile` and `sbt +test`.
