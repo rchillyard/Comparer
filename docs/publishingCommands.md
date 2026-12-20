@@ -55,9 +55,38 @@ sbt Test/compile
 sbt test mimaReportBinaryIssues doc publishSigned sonaUpload
 ```
 
-Then Publish the deployment in the Central Portal, tag, create the GitHub
-release, `sbt doc javaApiDoc makeSite ghpagesPushSite`, and open a post-release
-PR moving `previousRelease` on and `version` to the next patch.
+Then Publish the deployment in the Central Portal, and tag the merge commit
+that was published (see "Release tags" below):
+
+```bash
+git tag -a VX.Y.Z -m "Release X.Y.Z" COMMIT && git push origin VX.Y.Z
+```
+
+Then create the GitHub release, `sbt doc javaApiDoc makeSite ghpagesPushSite`
+(before any version bump: the Javadoc embeds the version), and open a
+post-release PR moving `previousRelease` on and `version` to the next patch.
+
+Release tags
+------------
+
+**Every release of all twelve is tagged with an annotated tag named `VX.Y.Z`,
+with the message `Release X.Y.Z`** (decided 2026-12-20). Annotated rather than
+lightweight, because an annotated tag is an object of its own that records who
+tagged the release and when; `git describe` considers only annotated tags by
+default, and `git push --follow-tags` pushes only those. A lightweight tag is a
+bare name for a commit and records nothing about the release.
+
+Before this the twelve were mixed: eight had only lightweight tags, four had
+both, and two old naming forms survive (`V1_1_1` in Matchers, `v1.0.x` in
+LaScala). **Existing tags are left as they are.** They are published, GitHub
+releases point at them, and re-creating one changes what anybody who has
+fetched it sees, for no gain. The rule applies from the next release of each
+project.
+
+Check a tag with `git cat-file -t VX.Y.Z`: `tag` means annotated, `commit`
+means lightweight. To ask whether a tag exists, ask the remote
+(`git ls-remote --tags origin`), not the local checkout, which can be missing
+one that was pushed or hold one that never was.
 
 Why not a loop
 --------------
